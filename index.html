@@ -236,5 +236,172 @@ function showPage(id){
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 render();
 </script>
+  <style>
+#amin-auth {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #100d1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Vazirmatn, sans-serif;
+  color: white;
+}
+#amin-auth .panel {
+  width: 90%;
+  max-width: 390px;
+  padding: 28px;
+  background: #211b32;
+  border-radius: 18px;
+  box-sizing: border-box;
+}
+#amin-auth input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin: 8px 0;
+  border: 1px solid #514568;
+  border-radius: 9px;
+  background: #171323;
+  color: white;
+}
+#amin-auth button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: #8755e8;
+  color: white;
+  font-weight: bold;
+}
+#amin-auth p { color: #c8bddb; font-size: 13px; }
+#amin-auth .switch {
+  background: transparent;
+  border: 1px solid #7656a7;
+}
+</style>
+
+<div id="amin-auth">
+  <div class="panel">
+    <h2 style="text-align:center">Amin Direct</h2>
+    <p id="auth-title">ورود به حساب کاربری</p>
+    <input id="auth-name" placeholder="نام شما" style="display:none">
+    <input id="auth-email" type="email" placeholder="ایمیل">
+    <input id="auth-password" type="password" placeholder="رمز عبور">
+    <button id="auth-submit" onclick="authSubmit()">ورود</button>
+    <button class="switch" onclick="toggleAuth()">ثبت‌نام</button>
+    <p id="auth-message"></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://fqfxwkkbtecefgrymnce.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aht0VJGJP8LckJv1vqjFDw_g8T62qNT";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let isSignup = false;
+
+function toggleAuth() {
+  isSignup = !isSignup;
+  document.getElementById("auth-title").textContent =
+    isSignup ? "ساخت حساب کاربری" : "ورود به حساب کاربری";
+  document.getElementById("auth-name").style.display =
+    isSignup ? "block" : "none";
+  document.getElementById("auth-submit").textContent =
+    isSignup ? "ثبت‌نام" : "ورود";
+  document.querySelector("#amin-auth .switch").textContent =
+    isSignup ? "رفتن به ورود" : "ثبت‌نام";
+  document.getElementById("auth-message").textContent = "";
+}
+
+async function authSubmit() {
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-password").value;
+  const name = document.getElementById("auth-name").value.trim();
+  const message = document.getElementById("auth-message");
+
+  if (!email || !password) {
+    message.textContent = "ایمیل و رمز عبور را وارد کن.";
+    return;
+  }
+
+  message.textContent = "لطفاً صبر کن...";
+
+  let result;
+
+  if (isSignup) {
+    result = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name }
+      }
+    });
+  } else {
+    result = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+  }
+
+  if (result.error) {
+    message.textContent = result.error.message;
+    return;
+  }
+
+  if (isSignup && !result.data.session) {
+    message.textContent =
+      "ثبت‌نام انجام شد. ایمیلت را برای تأیید حساب بررسی کن.";
+    return;
+  }
+
+  await showDashboard();
+}
+
+async function showDashboard() {
+  const { data: { user } } = await db.auth.getUser();
+
+  if (!user) return;
+
+  document.getElementById("amin-auth").style.display = "none";
+
+  const { data: stores, error } = await db
+    .from("stores")
+    .select("*")
+    .eq("owner_id", user.id)
+    .limit(1);
+
+  if (error) {
+    alert("خطا در دریافت اطلاعات: " + error.message);
+    return;
+  }
+
+  if (!stores || stores.length === 0) {
+    const { error: createError } = await db
+      .from("stores")
+      .insert({
+        owner_id: user.id,
+        store_name: "فروشگاه من"
+      });
+
+    if (createError) {
+      alert("خطا در ساخت فروشگاه: " + createError.message);
+    }
+  }
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  if (session) showDashboard();
+});
+
+showDashboard();
+      </script>
 </body>
 </html>
