@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amin Direct | پنل مدیریت</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#0b0d14; --panel:#121522; --panel2:#191d2d;
+  --border:#282d40; --text:#f4f5fb; --muted:#9299b0;
+  --purple:#8065ff; --cyan:#40d9c0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Vazirmatn',sans-serif}
+button,input{font:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#10121c;border-left:1px solid var(--border);padding:25px 16px;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:12px;padding:5px 10px 30px}
+.logo-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#987cff,#5838d9);display:grid;place-items:center;font-size:23px;font-weight:800}
+.logo strong{font-size:19px;letter-spacing:.3px}
+.logo small{display:block;color:var(--muted);font-size:10px}
+.nav-label{color:#69718a;font-size:11px;padding:15px 12px 8px}
+.nav button{width:100%;border:0;background:none;color:#aab0c4;padding:12px;border-radius:10px;text-align:right;cursor:pointer;margin:3px 0}
+.nav button.active,.nav button:hover{background:#24213b;color:white}
+.nav button.active{border-right:3px solid var(--purple)}
+.sidebar-bottom{margin-top:45px;padding:15px;background:#191d2b;border:1px solid var(--border);border-radius:13px}
+.sidebar-bottom small{color:var(--muted)}
+.main{flex:1;min-width:0;padding:27px 32px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:32px}
+.topbar h2{margin:0;font-size:21px}
+.topbar p{margin:5px 0;color:var(--muted);font-size:12px}
+.profile{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);padding:9px 13px;border-radius:12px;font-size:12px}
+.avatar{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#8065ff,#40d9c0);display:grid;place-items:center;font-weight:bold}
+.page{display:none}.page.active{display:block}
+.welcome{background:linear-gradient(110deg,#242047,#171d32 65%,#142b35);border:1px solid #39335e;border-radius:18px;padding:25px;margin-bottom:22px;position:relative;overflow:hidden}
+.welcome:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#8065ff22;left:8%;top:-90px;filter:blur(8px)}
+.welcome h2{margin:0 0 8px;font-size:21px}
+.welcome p{color:#b9b9d1;font-size:13px;margin:0}
+.welcome .tag{display:inline-block;margin-top:17px;background:#ffffff16;padding:7px 12px;border-radius:8px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:19px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.stat-icon{width:35px;height:35px;border-radius:10px;background:#8065ff20;color:#a18dff;display:grid;place-items:center;font-size:17px}
+.stat-value{font-size:27px;font-weight:800;margin:12px 0 3px}
+.stat-note{font-size:10px;color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 0 13px;gap:10px}
+.section-head h3{margin:0;font-size:15px}
+.btn{border:0;border-radius:10px;padding:10px 16px;background:var(--purple);color:white;cursor:pointer;font-size:12px;font-weight:600}
+.btn:hover{filter:brightness(1.13)}
+.btn.secondary{background:#252a3d;border:1px solid var(--border)}
+.btn.danger{background:#532632}
+.grid-two{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}
+.activity{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);font-size:12px}
+.activity:last-child{border:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--cyan)}
+.activity small{display:block;color:var(--muted);margin-top:4px}
+.status{color:var(--cyan);font-size:10px}
+.muted{color:var(--muted);font-size:12px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap}
+input{background:#0d101a;border:1px solid var(--border);border-radius:10px;padding:12px;color:white;outline:none;min-width:0}
+input:focus{border-color:var(--purple)}
+.form-row input{flex:1}
+.rule{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;background:#171b29;border:1px solid var(--border);border-radius:12px;margin-top:10px}
+.rule strong{font-size:13px}
+.rule small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.rule-actions{display:flex;align-items:center;gap:8px}
+.toggle{accent-color:var(--purple);width:18px;height:18px}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.notice{padding:13px 15px;border-radius:10px;background:#27213d;border:1px solid #47396d;color:#d4caff;font-size:12px;line-height:2;margin-top:15px}
+.footer{text-align:center;color:#646b81;font-size:10px;padding:30px 0}
+@media(max-width:850px){.sidebar{width:190px}.main{padding:22px 18px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+.app{display:block}.sidebar{width:100%;padding:12px;border-left:0;border-bottom:1px solid var(--border)}
+.logo{padding:3px 8px 12px}.nav{display:flex;overflow:auto;gap:5px}
+.nav-label,.sidebar-bottom{display:none}.nav button{white-space:nowrap;width:auto;margin:0;padding:9px 12px;font-size:11px}
+.main{padding:18px 13px}.topbar{margin-bottom:20px}.topbar h2{font-size:17px}
+.profile{font-size:10px}.stats{gap:9px}.card{padding:13px}.stat-value{font-size:22px}
+.grid-two{grid-template-columns:1fr}.welcome{padding:19px}
+.rule{align-items:flex-start}.rule-actions{flex-shrink:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">A</div>
+    <div><strong>Amin Direct</strong><small>SMART DM AUTOMATION</small></div>
+  </div>
+  <div class="nav-label">منوی اصلی</div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard">▦ &nbsp; داشبورد</button>
+    <button data-page="rules">✉ &nbsp; پاسخ‌های خودکار</button>
+    <button data-page="instagram">◎ &nbsp; اتصال اینستاگرام</button>
+    <button data-page="comments">▤ &nbsp; کامنت به دایرکت</button>
+    <button data-page="reports">◷ &nbsp; گزارش عملکرد</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <strong style="font-size:12px">Amin Direct</strong>
+    <p><small>نسخه آزمایشی اولیه</small></p>
+    <small>ساخته شده برای کسب‌وکارهای هوشمند</small>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div><h2 id="pageTitle">داشبورد</h2><p>به پنل مدیریت امین دایرکت خوش آمدید.</p></div>
+  <div class="profile"><div class="avatar">A</div><span>مدیر سیستم</span></div>
+</header>
+
+<section class="page active" id="dashboard">
+  <div class="welcome">
+    <h2>به Amin Direct خوش آمدی ✨</h2>
+    <p>مدیریت هوشمند پیام‌های اینستاگرام، ساده‌تر از همیشه.</p>
+    <span class="tag">نسخه نمایشی پنل مدیریت</span>
+  </div>
+  <div class="stats">
+    <div class="card"><div class="stat-top">قوانین پاسخ‌گویی <span class="stat-icon">✉</span></div><div class="stat-value" id="totalRules">۰</div><div class="stat-note">قوانین ثبت‌شده</div></div>
+    <div class="card"><div class="stat-top">قوانین فعال <span class="stat-icon">✓</span></div><div class="stat-value" id="activeRules">۰</div><div class="stat-note">آماده اجرا در نسخه متصل</div></div>
+    <div class="card"><div class="stat-top">پیام‌های پاسخ‌داده‌شده <span class="stat-icon">↗</span></div><div class="stat-value">۰</div><div class="stat-note">هنوز اتصال واقعی برقرار نیست</div></div>
+    <div class="card"><div class="stat-top">وضعیت اتصال <span class="stat-icon">◎</span></div><div class="stat-value" style="font-size:17px;color:#ffbd69">متصل نیست</div><div class="stat-note">در انتظار اتصال رسمی اینستاگرام</div></div>
+  </div>
+  <div class="grid-two">
+    <div class="card">
+      <div class="section-head"><h3>فعالیت‌های اخیر</h3><span class="muted">امروز</span></div>
+      <div class="activity"><span class="dot"></span><div>پنل Amin Direct ساخته شد<small>مرحله اولیه پروژه</small></div></div>
+      <div class="activity"><span class="dot"></span><div>آماده تعریف اولین پاسخ خودکار<small>می‌توانی از بخش پاسخ‌های خودکار شروع کنی</small></div></div>
+    </div>
+    <div class="card">
+      <div class="section-head"><h3>شروع سریع</h3></div>
+      <p class="muted">اولین قانون پاسخ خودکار خودت را بساز.</p>
+      <button class="btn" onclick="showPage('rules')">+ ساخت پاسخ خودکار</button>
+      <div class="notice">این نسخه فعلاً نمایشی است. پیام واقعی اینستاگرام تا زمان راه‌اندازی سرور و اتصال رسمی متا دریافت یا ارسال نمی‌شود.</div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="rules">
+  <div class="card">
+    <div class="section-head"><h3>ساخت پاسخ خودکار جدید</h3></div>
+    <p class="muted">کلمه‌ای که مخاطب ارسال می‌کند و پاسخی که باید دریافت کند را وارد کن.</p>
+    <div class="form-row">
+      <input id="keyword" placeholder="کلمه کلیدی، مثلاً قیمت">
+      <input id="reply" placeholder="متن پاسخ خودکار...">
+      <button class="btn" onclick="addRule()">ثبت قانون +</button>
+    </div>
+  </div>
+  <div class="section-head"><h3>قوانین پاسخ‌گویی</h3><span class="muted" id="ruleCount">۰ قانون</span></div>
+  <div id="ruleList"></div>
+  <div class="notice">قوانین این نسخه در مرورگر ذخیره می‌شوند و هنوز به دایرکت واقعی اینستاگرام متصل نیستند.</div>
+</section>
+
+<section class="page" id="instagram">
+  <div class="card">
+    <div class="section-head"><h3>اتصال حساب اینستاگرام</h3><span class="status">در حال توسعه</span></div>
+    <div style="font-size:40px;margin:15px 0">◎</div>
+    <h3>حساب اینستاگرامت را متصل کن</h3>
+    <p class="muted">در نسخه بعدی، اتصال از طریق ورود رسمی Meta و مجوزهای لازم انجام خواهد شد.</p>
+    <button class="btn secondary" disabled>اتصال حساب به‌زودی فعال می‌شود</button>
+    <div class="notice">برای امنیت حساب، رمز عبور اینستاگرامت را در این پنل وارد نکن. اتصال فقط از مسیر رسمی متا انجام خواهد شد.</div>
+  </div>
+</section>
+
+<section class="page" id="comments">
+  <div class="card">
+    <div class="section-head"><h3>سیستم کامنت به دایرکت</h3><span class="status">در حال توسعه</span></div>
+    <p class="muted">مثلاً اگر مخاطب زیر پست بنویسد «قیمت»، پیام مشخصی در دایرکت برای او ارسال شود.</p>
+    <input placeholder="کلمه موردنظر، مثلاً قیمت" disabled style="width:100%;margin:12px 0">
+    <input placeholder="متن پیام خصوصی" disabled style="width:100%;margin-bottom:12px">
+    <button class="btn secondary" disabled>افزودن قانون (به‌زودی)</button>
+    <div class="notice">این قابلیت پس از تکمیل اتصال رسمی اینستاگرام فعال می‌شود.</div>
+  </div>
+</section>
+
+<section class="page" id="reports">
+  <div class="card">
+    <div class="section-head"><h3>گزارش عملکرد</h3></div>
+    <div class="empty">هنوز اطلاعاتی برای نمایش وجود ندارد.<br>پس از اتصال واقعی اینستاگرام، آمار پیام‌ها در این بخش نمایش داده می‌شود.</div>
+  </div>
+</section>
+<div class="footer">Amin Direct © 2026 — Instagram Automation Platform</div>
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let rules = JSON.parse(localStorage.getItem('aminRules') || '[]');
+
+function save(){
+  localStorage.setItem('aminRules',JSON.stringify(rules));
+  render();
+}
+function fa(n){return n.toLocaleString('fa-IR')}
+function addRule(){
+  const keyword=$('keyword').value.trim();
+  const reply=$('reply').value.trim();
+  if(!keyword || !reply){alert('لطفاً کلمه کلیدی و متن پاسخ را وارد کن.');return}
+  rules.push({id:Date.now(),keyword,reply,active:true});
+  $('keyword').value='';$('reply').value='';
+  save();
+}
+function removeRule(id){
+  if(confirm('این قانون حذف شود؟')){
+    rules=rules.filter(r=>r.id!==id);save();
+  }
+}
+function toggleRule(id){
+  rules=rules.map(r=>r.id===id?{...r,active:!r.active}:r);save();
+}
+function render(){
+  $('totalRules').textContent=fa(rules.length);
+  $('activeRules').textContent=fa(rules.filter(r=>r.active).length);
+  $('ruleCount').textContent=fa(rules.length)+' قانون';
+  $('ruleList').innerHTML=rules.length?rules.map(r=>`
+    <div class="rule">
+      <div><strong>کلمه کلیدی: ${escapeHTML(r.keyword)}</strong><small>${escapeHTML(r.reply)}</small></div>
+      <div class="rule-actions">
+        <input class="toggle" type="checkbox" ${r.active?'checked':''} onchange="toggleRule(${r.id})" aria-label="فعال یا غیرفعال کردن">
+        <button class="btn danger" onclick="removeRule(${r.id})">حذف</button>
+      </div>
+    </div>`).join(''):'<div class="card empty">هنوز قانونی ثبت نکرده‌ای.<br>اولین پاسخ خودکارت را بساز.</div>';
+}
+function escapeHTML(s){
+  return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  const names={dashboard:'داشبورد',rules:'پاسخ‌های خودکار',instagram:'اتصال اینستاگرام',comments:'کامنت به دایرکت',reports:'گزارش عملکرد'};
+  $('pageTitle').textContent=names[id];
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+render();
+</script>
+</body>
+</html>
